@@ -204,7 +204,7 @@ export class Model {
     this.stories = Story.parse(stories, repo);
     try { this.logs = PlayLog.parse(localStorage.getItem(KEY.play) || '{"users":{}}'); } catch { this.logs = new Map(); }
     this.engine = new StudyEngine(repo, enginePrefs(this.settings), this);
-    this.engine.load(this.store.load());
+    this.engine.load(this.store.load().size ? this.store.load() : await this.seed());
     this.engine.leaveSession();
     document.documentElement.classList.toggle("reduce", !this.motion);
     this.changed();
@@ -214,6 +214,21 @@ export class Model {
       if (document.visibilityState === "hidden") { this.stopPlaying(); this.flush(); } else this.engine?.checkDay();
     });
     addEventListener("pagehide", () => this.flush());
+  }
+
+  /**
+   * The first time on a device, the progress published with the app (progress.json next to index.html);
+   * from then on only what is kept on the device. Nothing published, or no network: start empty.
+   */
+  async seed() {
+    try {
+      const r = await fetch("progress.json", { cache: "no-store" });
+      if (!r.ok) return new Map();
+      const text = await r.text();
+      const users = ProgressJson.parse(text);
+      localStorage.setItem(KEY.progress, text);
+      return users;
+    } catch { return new Map(); }
   }
 
   /** Draw again, once, on the next frame. */
