@@ -1,0 +1,156 @@
+# @id|kind|title|English title        kind: story / poem (poems: the author after the title, title·author)
+# sentence|English                     字{pinyin} gives a reading other than the card's main one
+# ?question|right answer|wrong|wrong
+@sky|story|天上{shang}和地上{shang}|In the sky, on the ground
+天上{shang}有日，天上{shang}有月。|There is a sun in the sky, and a moon.
+地上{shang}有土，地上{shang}有木。|There is earth on the ground, and trees.
+我在地上{shang}，我看天上{shang}。|I am on the ground, looking at the sky.
+天大，地大，我小。|The sky is big, the earth is big, and I am small.
+?“我”在哪里{li}？|地上{shang}|天上{shang}|月上{shang}
+@home|story|我的家|My family
+我家有四个人。|There are four people in my family.
+爸爸{ba}很高，妈妈{ma}很美。|Dad is tall, and Mom is beautiful.
+妹妹{mei}很小，她只有三岁。|My sister is little. She is only three.
+我七岁，我是姐姐{jie}。|I am seven. I am the big sister.
+我爱我的家。|I love my family.
+?妹妹{mei}几岁？|三岁|四岁|七岁
+@rabbit|story|小白兔|The little white rabbit
+小白兔，白又白。|Little white rabbit, white as can be.
+两只{zhī}耳朵{duo}长{cháng}又长{cháng}。|Two ears, so very long.
+它爱吃青菜，也爱吃草。|It loves to eat greens, and grass too.
+它跑得{de}快，跳得{de}高。|It runs fast and jumps high.
+小狗在后面{mian}叫：“等等我！”|The puppy behind calls: “Wait for me!”
+?谁在后面{mian}叫？|小狗|小猫|小马
+@rain|story|下雨了{le}|It is raining
+下雨了{le}，我有一把大伞。|It is raining. I have a big umbrella.
+小明没有伞。|Xiao Ming has no umbrella.
+我说：“来，我们{men}一起走！”|I say: “Come, let's walk together!”
+雨很大，可是我们{men}不怕。|It is pouring, but we are not afraid.
+我们{men}是好朋友{you}。|We are good friends.
+?谁没有伞？|小明|我|妈妈{ma}
+@seasons|story|四季|Four seasons
+春天，花开了{le}，草绿了{le}。|In spring the flowers open and the grass turns green.
+夏天，我去游泳，吃西瓜。|In summer I go swimming and eat watermelon.
+秋天，树叶红了{le}，一片一片落下来。|In autumn the leaves turn red and fall one by one.
+冬天，下雪了{le}，我们{men}堆雪人。|In winter it snows, and we build a snowman.
+你最喜欢{huan}哪一个季节？|Which season do you like best?
+?什么{me}时候{hou}吃西瓜？|夏天|冬天|秋天
+@bus|story|坐校车|The school bus
+早上{shang}八点，黄色的校车来了{le}。|At eight in the morning the yellow school bus comes.
+我和弟弟{di}一起上车。|My little brother and I get on together.
+“早上{shang}好！”司机叔叔{shu}笑着{zhe}说。|“Good morning!” says the driver with a smile.
+车上{shang}有很多小朋友{you}。|There are many children on the bus.
+我坐在窗边，看外面{mian}的房子{zi}和大树。|I sit by the window and look at the houses and tall trees.
+?校车是什么{me}颜色的？|黄色|红色|蓝色
+@cat|story|小猫钓{diào}鱼|The kitten goes fishing
+小猫在河边钓{diào}鱼。|A kitten is fishing by the river.
+一只{zhī}蝴{hú}蝶{dié}飞过来，小猫去追蝴{hú}蝶{dié}。|A butterfly flies by, and the kitten chases it.
+一只{zhī}鸟飞过来，小猫又去追小鸟。|A bird flies by, and the kitten chases the bird too.
+天黑了{le}，小猫一条鱼也没有。|It gets dark, and the kitten has no fish at all.
+妈妈{ma}说：“做一件事，就要用心。”|Mother says: “When you do something, put your heart into it.”
+第二天，小猫钓{diào}到了{le}一条大鱼！|The next day the kitten catches a big fish!
+?小猫为{wèi}什么{me}没有鱼？|它去追蝴{hú}蝶{dié}和小鸟了{le}|河里{li}没有鱼|它睡着{zháo}了{le}
+@moon|story|月亮{liang}和我|The moon and me
+晚上{shang}，我和爷爷{ye}出去走走。|In the evening Grandpa and I go for a walk.
+我走，月亮{liang}也走。|I walk, and the moon walks too.
+我停下来，月亮{liang}也停下来。|I stop, and the moon stops too.
+我问：“爷爷{ye}，月亮{liang}为{wèi}什么{me}跟着{zhe}我？”|I ask: “Grandpa, why does the moon follow me?”
+爷爷{ye}笑了{le}：“因为{wèi}它想和你做朋友{you}。”|Grandpa laughs: “Because it wants to be your friend.”
+?谁跟着{zhe}“我”？|月亮{liang}|小狗|弟弟{di}
+@noodle|story|奶奶{nai}的面|Grandma's noodles
+今天是我的生日。|Today is my birthday.
+奶奶{nai}给我做了{le}一碗面。|Grandma made me a bowl of noodles.
+面很长{cháng}很长{cháng}，上面{mian}有一个鸡蛋。|The noodles are very, very long, with an egg on top.
+奶奶{nai}说：“吃了{le}长{cháng}面，长{zhǎng}得{de}高，身体好！”|Grandma says: “Eat long noodles, grow tall and stay healthy!”
+真好吃！我吃完了{le}，还想再吃一碗。|So good! I finished it and want another bowl.
+?面的上面{mian}有什么{me}？|一个鸡蛋|一条鱼|一朵花
+@phone|story|打电话|A phone call
+外婆住在中国，我住在美国。|Grandma lives in China, and I live in America.
+我这里{li}是白天，她那里{li}是晚上{shang}。|It is daytime here, and night where she is.
+星期六，我给外婆打电话。|On Saturday I call Grandma.
+我说：“外婆，我会写三百个汉字了{le}！”|I say: “Grandma, I can write three hundred characters now!”
+外婆高兴{xìng}得{de}笑了{le}很久。|Grandma was so happy that she laughed for a long time.
+?外婆住在哪里{li}？|中国|美国|学校
+@seed|story|一颗种子|A seed
+我把一颗种子放进土里{li}。|I put a seed into the soil.
+第一天，没有动静。第二天，还是没有动静。|The first day, nothing. The second day, still nothing.
+我每天给它浇{jiāo}水，让它晒太阳。|Every day I water it and give it sunshine.
+第七天，土里{li}长{zhǎng}出了{le}一片小小的绿叶！|On the seventh day a tiny green leaf came up!
+原来，它一直在土里{li}用力地{de}长{zhǎng}。|So it had been growing hard in the soil all along.
+?绿叶是第几天长{zhǎng}出来的？|第七天|第一天|第二天
+@thirsty|story|乌鸦喝{hē}水|The thirsty crow
+一只{zhī}乌鸦口渴了{le}，到处{chù}找水喝{hē}。|A crow was thirsty and looked everywhere for water.
+它看见一个瓶子{zi}，瓶子{zi}里{li}有水。|It saw a bottle with water in it.
+可是水太少，瓶口太小，它喝{hē}不到。|But there was too little water and the neck was too small to reach it.
+乌鸦看见旁边有很多小石子，想出了{le}一个办法。|The crow saw many pebbles nearby and had an idea.
+它把小石子一个一个放进瓶子{zi}里{li}。|It dropped the pebbles into the bottle one by one.
+水慢慢升高，乌鸦就喝{hē}到水了{le}。|The water slowly rose, and the crow could drink.
+?乌鸦把什么{me}放进瓶子{zi}里{li}？|小石子|树叶|米
+@library|story|图书馆|At the library
+星期天，妈妈{ma}带我去图书馆。|On Sunday Mom takes me to the library.
+图书馆里{li}很安静，大家都在看书。|The library is quiet. Everyone is reading.
+我找到一本中文书，里面{mian}有一只{zhī}大熊猫。|I find a Chinese book with a giant panda in it.
+有些字我不认识{shi}，可是我能看懂。|I don't know some of the characters, but I can follow the story.
+回家的时候{hou}，我借了{le}五本书。|When we go home, I borrow five books.
+?“我”借了{le}几本书？|五本|一本|三本
+@newyear|story|过年|Chinese New Year
+过年了{le}！家里{li}贴上了{le}红色的“福”字。|It's New Year! A red “福” (luck) is up at our house.
+爷爷{ye}奶奶{nai}包饺{jiǎo}子{zi}，我也来帮忙。|Grandpa and Grandma make dumplings, and I help.
+我包的饺{jiǎo}子{zi}像小船，弟弟{di}包的像石头{tou}。|Mine look like little boats. My brother's look like rocks.
+晚上{shang}，我们{men}穿新衣服{fu}，说“新年快乐{lè}”。|In the evening we put on new clothes and say “Happy New Year”.
+我最喜欢{huan}的是红包！|My favourite part is the red envelopes!
+?弟弟{di}包的饺{jiǎo}子{zi}像什么{me}？|石头{tou}|小船|月亮{liang}
+@tooth|story|掉牙了{le}|A lost tooth
+我的一颗牙动来动去。|One of my teeth is wobbly.
+吃苹果的时候{hou}，它掉下来了{le}！|It fell out while I was eating an apple!
+我有点儿怕，妈妈{ma}说：“你长{zhǎng}大了{le}。”|I was a little scared. Mom said: “You are growing up.”
+晚上{shang}，我把牙放在枕头{tou}下面{mian}。|At night I put the tooth under my pillow.
+早上{shang}起来，牙不见了{le}，有一块钱！|In the morning the tooth was gone, and there was a dollar!
+?牙是什么{me}时候{hou}掉的？|吃苹果的时候{hou}|睡觉{jiào}的时候{hou}|跑步的时候{hou}
+@turtle|story|龟兔赛跑|The tortoise and the hare
+兔子{zi}和乌龟比赛跑步。|The hare and the tortoise have a race.
+兔子{zi}跑得{de}很快，一会儿就看不见乌龟了{le}。|The hare is so fast that soon the tortoise is out of sight.
+“它太慢了{le}，我先睡一觉{jiào}吧！”|“It is so slow. I'll take a nap first!”
+乌龟没有停，一步一步往前走。|The tortoise did not stop. Step by step it went on.
+兔子{zi}醒来的时候{hou}，乌龟已经到了{le}。|When the hare woke up, the tortoise was already there.
+?谁先到？|乌龟|兔子{zi}|小狗
+@goose|poem|咏{yǒng}鹅·骆{luò}宾王|Ode to the goose
+鹅，鹅，鹅，|Goose, goose, goose,
+曲{qū}项向天歌。|curved neck singing to the sky.
+白毛浮绿水，|White feathers float on green water,
+红掌拨清波。|red feet push the clear waves.
+@quiet|poem|静夜思·李白|Quiet night thoughts
+床前明月光，|Bright moonlight before my bed,
+疑是地上霜。|I took it for frost on the ground.
+举头望明月，|I raise my head to the bright moon,
+低头思故乡。|and lower it, thinking of home.
+@dawn|poem|春晓·孟浩然|Spring morning
+春眠不觉晓，|Asleep in spring, I missed the dawn;
+处{chù}处{chù}闻啼{tí}鸟。|everywhere I hear birds singing.
+夜来风雨声，|Last night came the sound of wind and rain;
+花落知多少。|how many blossoms fell?
+@tower|poem|登鹳{guàn}雀楼·王之涣{huàn}|Climbing Stork Tower
+白日依山尽{jìn}，|The white sun sets behind the hills,
+黄河入海流。|the Yellow River flows into the sea.
+欲穷千里目，|To see a thousand miles away,
+更{gèng}上一层楼。|climb one more floor.
+@farmer|poem|悯{mǐn}农·李绅{shēn}|Pity the farmer
+锄{chú}禾日当午，|Hoeing the grain under the noon sun,
+汗滴禾下土。|sweat drips onto the soil below.
+谁知盘中餐，|Who knows that the food on our plates,
+粒粒皆辛苦。|every single grain, is hard work?
+@count|poem|山村咏{yǒng}怀·邵{shào}雍{yōng}|A mountain village
+一去二三里，|I walk on, two or three miles,
+烟村四五家。|past four or five homes in the mist,
+亭台六七座，|six or seven pavilions,
+八九十枝花。|and eight, nine, ten branches of flowers.
+@painting|poem|画·佚{yì}名|A painting
+远看山有色，|From far away the hills have colour,
+近听水无声。|from close by the water makes no sound.
+春去花还在，|Spring is gone, yet the flowers are still here;
+人来鸟不惊。|people come, and the birds are not afraid.
+@snow|poem|江雪·柳宗元|River snow
+千山鸟飞绝，|A thousand hills, and no bird flying;
+万径人踪灭。|ten thousand paths, and no footprint.
+孤舟蓑{suō}笠{lì}翁，|In a lone boat, an old man in a straw cape
+独钓{diào}寒江雪。|fishes alone in the cold river snow.

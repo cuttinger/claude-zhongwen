@@ -1,0 +1,39 @@
+# claude 中文（iPad 网页版）
+
+Android 版 claude 中文的网页版，在 iPad 的 Safari 里“添加到主屏幕”后像应用一样全屏使用，可以离线。
+学习逻辑、出题和判断都从 Android 版逐行移植，用 Android 的回放数据核对过；进度文件 `progress.json` 和 Android 版、电脑网页版通用。
+
+## 本地运行
+
+```bash
+python3 tools/build.py        # 从 ../HanziCards 复制数据，生成 data/files.json 和 shell.js
+python3 -m http.server 8790 --bind 0.0.0.0 --directory ~/code/phone/HanziPad
+```
+
+打开 `http://localhost:8790/`。本地调试时默认不启用离线缓存，改了文件刷新就能看到；地址加 `?offline` 才会注册 Service Worker。
+改完代码要发布前，运行 `python3 tools/build.py --shell` 更新 `shell.js` 里的版本号，iPad 上的离线副本才会更新。
+
+## 测试
+
+```bash
+node --test test/
+```
+
+- `replay.test.mjs`：回放 Android 项目里录下的两段操作（各 1500 步），每一步之后的学习状态都要和原版一致。回放数据只从 `../HanziCards` 读取，不复制到这里；找不到时跳过。
+- `practice.test.mjs`：生成的每道题恰好一个正确答案，以及回合、连连看、听写、部件、短文、练习记录。
+- `cardData.test.mjs`、`strokeMatcher.test.mjs`：录音和笔画数据齐全、拼读拆分、笔画判断。
+
+## 结构
+
+- `core/`：学习引擎、出题、部件、短文、练习记录、笔画判断，和 Android 版 `core/*.kt` 一一对应，名字相同。
+- `ui/dom.js`：一个很小的虚拟 DOM（不用任何第三方库）。界面状态都在 `ui/model.js`（对应 `CardsModel.kt`），改动后 `model.refresh()` 重画。
+- `ui/glyph.js`：用笔画数据画楷体字、田字格、笔顺动画、写字板（手指按速度、Apple Pencil 按压感变粗细，Pencil 使用时忽略手掌）、印章。
+- `ui/screens/`：各个页面，对应 Android 版 `ui/*.kt`。
+- `ui/offline.js`、`sw.js`：离线副本。第一次打开后自动存下笔顺、读音和短文朗读（约 18 MB）；词组录音用到时存，也可在“我的 → 离线使用”一次全部下载。
+- `data/`：`tools/build.py` 从 Android 项目复制的数据，不要手改。
+
+## 和 Android 版的不同
+
+- 没有桌面小组件和每日提醒。
+- 没有震动反馈。
+- 进度存在 Safari 的本地存储里；从主屏幕打开的网页应用不会被 Safari 自动清理，但在设置里清除网站数据会丢失，记得定期导出备份。
