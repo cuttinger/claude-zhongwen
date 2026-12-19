@@ -11,7 +11,12 @@ python3 -m http.server 8790 --bind 0.0.0.0 --directory ~/code/phone/HanziPad
 ```
 
 打开 `http://localhost:8790/`。本地调试时默认不启用离线缓存，改了文件刷新就能看到；地址加 `?offline` 才会注册 Service Worker。
-改完代码要发布前，运行 `python3 tools/build.py --shell` 更新 `shell.js` 里的版本号，iPad 上的离线副本才会更新。
+## 发布更新
+
+1. 改了 Android 版的数据就先运行 `python3 tools/build.py`（复制数据）；只改了代码就运行 `python3 tools/build.py --shell`。
+   两者都会重写 `shell.js`：应用的版本号，加上每组数据（base、strokes、sounds、stories、words）按内容算出的版本号。
+2. `node --test test/`，然后提交、推送到 main，GitHub Pages 几分钟后更新。大批录音要分成每次几 MB 的提交推送，一次太大会被断开。
+3. iPad 联网打开时在后台下载新版本，下次打开生效。数据按组缓存：哪组的版本号变了，只重新下载那一组；进度和设置不受影响。
 
 ## 测试
 

@@ -72,9 +72,24 @@ def write_shell():
         digest.update(f.encode())
         digest.update((HERE / f).read_bytes())
     files_json = json.dumps(["./"] + files, ensure_ascii=False)
-    (HERE / "shell.js").write_text(f"// Written by tools/build.py: the app's own files, for the offline copy.\n"
-                                   f"self.VERSION = \"{digest.hexdigest()[:12]}\";\nself.SHELL = {files_json};\n")
-    print("shell", digest.hexdigest()[:12], len(files), "files")
+    data = json.dumps(data_versions(), separators=(",", ":"))
+    (HERE / "shell.js").write_text(f"// Written by tools/build.py: the app's own files, for the offline copy,\n"
+                                   f"// and a version of each group of data: a group whose files change is fetched anew.\n"
+                                   f"self.VERSION = \"{digest.hexdigest()[:12]}\";\nself.SHELL = {files_json};\nself.DATA = {data};\n")
+    print("shell", digest.hexdigest()[:12], len(files), "files; data", data)
+
+
+def data_versions():
+    """For each group of data/files.json, a hash of its files' names and contents."""
+    groups = json.loads((HERE / "data" / "files.json").read_text())
+    out = {}
+    for g, files in groups.items():
+        digest = hashlib.sha1()
+        for name, _ in files:
+            digest.update(name.encode())
+            digest.update((HERE / name).read_bytes())
+        out[g] = digest.hexdigest()[:10]
+    return out
 
 
 if __name__ == "__main__":
