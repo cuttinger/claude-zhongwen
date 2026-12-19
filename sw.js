@@ -61,10 +61,16 @@ async function fill(cache, paths, report) {
   const next = async () => {
     while (todo.length) {
       const p = todo.shift();
-      try {
-        const res = await fetch(p);
-        if (res.ok) await cache.put(p, res); else failed++;
-      } catch { failed++; }
+      // A few tries: thousands of small files in a row now and then meet a dropped request.
+      let ok = false;
+      for (let t = 0; t < 3 && !ok; t++) {
+        try {
+          const res = await fetch(p);
+          if (res.ok) { await cache.put(p, res); ok = true; }
+        } catch { }
+        if (!ok) await new Promise(z => setTimeout(z, 500 * (t + 1)));
+      }
+      if (!ok) failed++;
       done++;
       if (done % 25 === 0 || !todo.length) report?.(done, failed);
     }
