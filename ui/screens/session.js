@@ -7,6 +7,7 @@ import { TianZiGe, WritePad, HandGlyph, Seal, Writing, C, usingPen } from "../gl
 import { BigButton, IconBtn, Tool, Seg } from "../widgets.js";
 import { Beads } from "./today.js";
 import { QuestionView } from "./questions.js";
+import { HookPanel } from "./parts.js";
 import { isSegment, isNewDone } from "../model.js";
 import { View, StudyEngine } from "../../core/studyEngine.js";
 import { Pinyin } from "../../core/pinyin.js";
@@ -178,7 +179,14 @@ function Back(model, ui) {
     Reading(model, card, true),
     h(TianZiGe, { strokes: model.strokes.get(card.char), play, size: Math.min(260, padSize(560, 260)), label: t("笔顺", "Stroke order"), onClick: () => model.act(e => e.playStrokes()) }),
     StrokeCaption(model, card.char),
-    WordList(model, card, true));
+    Hook(model, card),
+    WordList(model, card, true, true));
+}
+
+/** 怎么记 inside a card, above the words. */
+function Hook(model, card) {
+  const panel = HookPanel(model, card);
+  return panel ? h("div", { class: "incard", style: { width: "100%" } }, panel) : null;
 }
 
 // ---------- pieces shared with the detail page ----------
@@ -206,11 +214,14 @@ export function StrokeCaption(model, char) {
     play.finished || !play.names.length ? t(`共 ${play.count} 笔`, count(play.count, "stroke")) : `${play.current + 1}　${strokeLabel(play.names[play.current])}`);
 }
 
-/** The common words as rows to tap; the one being read lights up and scrolls into view. */
-export function WordList(model, card, current) {
+/**
+ * The common words as rows to tap; the one being read lights up and scrolls into view.
+ * twoCols: side by side where there is room (one column on a phone), so a card needs less scrolling.
+ */
+export function WordList(model, card, current, twoCols = false) {
   let n = 0;
-  return h("div", { style: { width: "100%", display: "flex", flexDirection: "column", gap: "2px" } }, card.groups.map((group, gi) => [
-    card.others.length ? h("div", { style: { padding: "8px 10px 0", fontSize: "16px", color: "var(--sealInk)" } }, card.readings[gi]) : null,
+  return h("div", { class: twoCols ? "words two" : "words" }, card.groups.map((group, gi) => [
+    card.others.length ? h("div", { class: "reading", style: { padding: "8px 10px 0", fontSize: "16px", color: "var(--sealInk)" } }, card.readings[gi]) : null,
     group.map(w => {
       const k = n++;
       const on = current && model.speaking.word === k;
@@ -250,7 +261,8 @@ function Lesson(model, ui, step) {
             h(TianZiGe, { strokes, size: 70 }),
             h("span", { style: { fontSize: "32px", color: "var(--sealInk)" } }, card.pinyin),
             h(IconBtn, { icon: "replay", label: t("再读一遍", "Read again"), tint: "var(--sealInk)", onClick: () => model.act(e => e.readWords()) })),
-          WordList(model, card, true),
+          Hook(model, card),
+          WordList(model, card, true, true),
         ]),
     h("div", { key: "go", style: { padding: "14px 18px" } },
       h(BigButton, { zh, en, fill: step === 1 && !written[card.char] ? C.jadeSoft : C.jade, ink: step === 1 && !written[card.char] ? C.jadeInk : "#fff", onClick: () => model.act(e => e.advance()) })),

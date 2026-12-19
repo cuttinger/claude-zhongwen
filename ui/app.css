@@ -259,3 +259,9 @@ canvas { display: block; }
 .sealgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 18px 10px; }
 .sealcell { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .calgrid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 0; }
+
+/* ---------- words on the cards ---------- */
+.words { width: 100%; display: flex; flex-direction: column; gap: 2px; }
+.words.two { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 2px 8px; }
+.words.two .reading { grid-column: 1 / -1; }
+.incard .panel { background: var(--paper); padding: 14px 10px; }
