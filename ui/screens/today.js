@@ -5,6 +5,7 @@ import { t, count } from "../lang.js";
 import { Glyph, Seal, C } from "../glyph.js";
 import { BigButton, Heading, Panel, Tile, Avatar, Scroll, IconBtn, Dialog } from "../widgets.js";
 import { Tab } from "../model.js";
+import { ExportCard } from "../export.js";
 import { StudyEngine } from "../../core/studyEngine.js";
 
 export function TodayTab(model) {
@@ -17,6 +18,7 @@ export function TodayTab(model) {
         h("div", { class: "muted", style: { fontSize: "15px" } }, hr < 11 ? t("早上好", "Good morning") : hr < 13 ? t("中午好", "Good afternoon") : hr < 18 ? t("下午好", "Good afternoon") : t("晚上好", "Good evening")),
         h("div", { class: "title" }, ui.user)),
       h(Avatar, { name: ui.user, size: 54, onClick: () => LearnerSheet(model) })),
+    ExportCard(model),
     Stamps(model, ui),
     Week(model),
     ReviewCard(model, ui),

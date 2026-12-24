@@ -698,6 +698,14 @@ export class StudyEngine {
     return m;
   }
 
+  /** The last day any learner learned or reviewed something, '' when nobody has yet. */
+  lastStudied() {
+    let last = '';
+    const see = l => { const d = l.length > 0 ? l[l.length - 1].slice(0, 10) : ''; if (d > last) last = d; };
+    for (const p of this.users.values()) { for (const l of p.reviews.values()) see(l); for (const l of p.history.values()) see(l); }
+    return last;
+  }
+
   /** Days in a row with a review, up to today (or yesterday while today's is still to come). */
   streak(days = this.reviewDays()) {
     let d = this.today();

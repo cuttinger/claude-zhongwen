@@ -199,8 +199,10 @@ export class Model {
   get autoSpeak() { return this.settings.get("autoSpeak", true); }
   get effects() { return this.settings.get("effects", true); }
   get checked() { return this.settings.get("checked", false); }
+  get exportRemind() { return this.settings.get("exportRemind", true); }
   changeLanguage(v) { Lang.english = v; this.settings.set("english", v); document.documentElement.lang = v ? "en" : "zh-CN"; this.refresh(); }
   changeEffects(v) { this.settings.set("effects", v); this.refresh(); }
+  changeExportRemind(v) { this.settings.set("exportRemind", v); this.refresh(); }
   changeChecked(v) { this.settings.set("checked", v); this.refresh(); }
   changeSpeed(v) { this.settings.set("speed", v); this.refresh(); }
   changeMotion(v) { this.settings.set("motion", v); document.documentElement.classList.toggle("reduce", !v); this.refresh(); }
@@ -475,17 +477,27 @@ export class Model {
     try { text = await file.text(); } catch { this.toast("读不了这个文件", "Could not read the file"); return; }
     this.replaceProgress(text, { zh: "已导入学习进度", en: "Progress imported" });
   }
-  /** Share or download progress.json. */
+  /** Share or download the progress, a file for each day. Call it from a tap: Safari shares only then. */
   async export() {
-    const text = this.engine.snapshot();
-    const file = new File([text], "progress.json", { type: "application/json" });
+    const text = this.engine.snapshot(), name = `progress-${this.today()}.json`;
+    const file = new File([text], name, { type: "application/json" });
+    const done = () => { this.settings.set("exportDay", this.today()); this.toast("已导出学习进度", "Progress exported"); };
     try {
-      if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); return; }
-    } catch (e) { if (e.name === "AbortError") return; }
+      if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); done(); return; }
+    } catch (e) { if (e.name === "AbortError") return; }   // the share sheet was closed: not exported
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(file); a.download = "progress.json"; a.click();
+    a.href = URL.createObjectURL(file); a.download = name; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
-    this.toast("已导出学习进度", "Progress exported");
+    done();
+  }
+  /** The day of the last export, '' when there was none. */
+  get exportDay() { return this.settings.get("exportDay", ""); }
+  get exportAsked() { return this.settings.get("exportAsked", ""); }
+  set exportAsked(day) { this.settings.set("exportAsked", day); }
+  /** Is there something learned on a later day than the last export, and may the app say so? */
+  exportDue() {
+    if (!this.exportRemind || !this.engine) return false;
+    return this.engine.lastStudied() > this.exportDay;
   }
   backups() { return this.store.backups(); }
   restore(name) {

@@ -101,3 +101,15 @@ test('names', () => {
   assert.deepEqual([...again.state().users].sort(), [...e.state().users].sort());
   assert.equal(of(again, A), of(e, A));
 });
+
+test('the last day anyone studied', () => {
+  const e = engine(() => new Date(2026, 11, 22, 10, 0, 0));
+  e.load(new Map());
+  assert.equal(e.lastStudied(), '');
+  const { e: f, now } = started();
+  assert.equal(f.lastStudied(), '2026-12-22');
+  now.t = new Date(2026, 11, 25, 9, 0, 0); f.checkDay(); f.snapshot();
+  assert.equal(f.lastStudied(), '2026-12-22');   // a new day alone is nothing learned
+  f.addUser('小明'); f.switchUser('小明'); learn(f); f.switchUser(A);
+  assert.equal(f.lastStudied(), '2026-12-25');   // whoever it was
+});

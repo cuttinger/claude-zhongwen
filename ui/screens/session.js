@@ -8,6 +8,7 @@ import { BigButton, IconBtn, Tool, Seg } from "../widgets.js";
 import { Beads } from "./today.js";
 import { QuestionView } from "./questions.js";
 import { HookPanel } from "./parts.js";
+import { askExport } from "../export.js";
 import { isSegment, isNewDone } from "../model.js";
 import { View, StudyEngine } from "../../core/studyEngine.js";
 import { Pinyin } from "../../core/pinyin.js";
@@ -453,7 +454,7 @@ export function CelebrationScreen(model, c) {
         h(BigButton, { key: "c", zh: "继续", en: "Continue", onClick: () => model.continueCelebration() }),
         h(BigButton, { key: "b", zh: "休息一下", en: "Take a break", fill: C.card, ink: C.ink, onClick: () => { model.celebration = null; model.back(); } }),
       ] : [
-        h(BigButton, { key: "d", zh: "完成", en: "Done", onClick: () => { model.celebration = null; model.back(); } }),
+        h(BigButton, { key: "d", zh: "完成", en: "Done", onClick: () => { model.celebration = null; model.back(); askExport(model); } }),
         h(BigButton, { key: "m", zh: `再来 ${n} 个`, en: `${n} more`, fill: C.card, ink: C.ink, onClick: () => model.moreCelebration() }),
       ]));
 }

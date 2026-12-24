@@ -7,6 +7,7 @@ import { t, count, Lang } from "../lang.js";
 import { Seal, C } from "../glyph.js";
 import { Heading, Panel, IconBtn, Toggle, Line, Tile, Avatar, Sheet, Dialog, Scroll } from "../widgets.js";
 import { OfflinePanel } from "../offline.js";
+import { lastExport } from "../export.js";
 import { local } from "./session.js";
 import { LearnerSheet, DaySeal, parseDay } from "./today.js";
 import { sealAngle } from "./seals.js";
@@ -189,7 +190,9 @@ function ProgressPanel(model) {
     }),
     h(Line, { name: t("从文件导入", "Import from a file"), onClick: () => document.getElementById("import-file")?.click() }),
     h(Line, { name: t("导出到文件", "Export to a file"), onClick: () => model.export() }),
-    h(Line, { name: t("恢复备份", "Restore a backup"), onClick: () => BackupSheet(model, confirm) }));
+    h(Line, { name: t("恢复备份", "Restore a backup"), onClick: () => BackupSheet(model, confirm) }),
+    h("div", { style: { padding: "0 6px" } },
+      h(Toggle, { name: t("每天提醒导出", "Remind me every day to export"), note: lastExport(model), on: model.exportRemind, onChange: v => model.changeExportRemind(v) })));
 }
 
 function BackupSheet(model, confirm) {
