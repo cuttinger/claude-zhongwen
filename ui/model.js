@@ -43,13 +43,25 @@ class ProgressStore {
       console.error("progress is damaged", e);
       // Never overwrite it: keep it as a backup, and take the newest good one.
       this.keep(`damaged-${stamp()}`, text);
-      for (const b of this.backups()) { try { return ProgressJson.parse(this.read(b)); } catch { } }
+      // Not the one of a removed learner: it holds nobody else.
+      for (const b of this.backups().filter(n => !n.startsWith("deleted-"))) { try { return ProgressJson.parse(this.read(b)); } catch { } }
       return new Map();
     }
   }
   save(text) {
     this.backup(`${localDate()}`);
-    localStorage.setItem(KEY.progress, text);
+    this.put(KEY.progress, text);
+  }
+  /** Store [text]; when the storage is full, the oldest backups make room: the progress itself comes first. */
+  put(key, text) {
+    for (;;) {
+      try { localStorage.setItem(key, text); return; } catch (e) {
+        const list = this.backups(), old = list.pop();
+        if (old === undefined) throw e;
+        localStorage.removeItem("hz.backup." + old);
+        localStorage.setItem(KEY.backups, JSON.stringify(list));
+      }
+    }
   }
   backupNow() { this.backup(`manual-${stamp()}`); }
   /** Names, newest first. */
@@ -61,10 +73,10 @@ class ProgressStore {
     this.keep(name, cur);
   }
   keep(name, text) {
-    const list = [name, ...this.backups().filter(n => n !== name)];
-    for (const old of list.splice(MAX_BACKUPS)) localStorage.removeItem("hz.backup." + old);
     try {
-      localStorage.setItem("hz.backup." + name, text);
+      this.put("hz.backup." + name, text);
+      const list = [name, ...this.backups().filter(n => n !== name)];
+      for (const old of list.splice(MAX_BACKUPS)) localStorage.removeItem("hz.backup." + old);
       localStorage.setItem(KEY.backups, JSON.stringify(list));
     } catch (e) { console.warn("backup not kept", e); }
   }
@@ -307,7 +319,7 @@ export class Model {
     const q = this.quiz();
     if (g === Game.DUEL) {
       const e = this.engine; if (!e) return false;
-      const sides = this.ui.users.slice(0, 2).map(u => { const met = e.metOf(u); return new DuelSide(u, met, new QuizMaker(this.repo, this.parts, met)); });
+      const sides = this.players().map(u => { const met = e.metOf(u); return new DuelSide(u, met, new QuizMaker(this.repo, this.parts, met)); });
       if (sides.length < 2 || sides.some(s => s.chars.length < 4)) { this.toast("两个人都要先学会几个字", "Both players need a few characters first"); return false; }
       this.open({ type: "duel", state: new DuelState(sides) });
     } else if (g === Game.MATCH) {
@@ -325,6 +337,14 @@ export class Model {
       this.open({ type: "round", game: g, state: new RoundState(questions) });
     }
     return true;
+  }
+  /** Who plays 拔河: whoever is learning now, and the first of the others who knows enough characters. */
+  players() {
+    const all = this.ui.users, me = this.ui.user;
+    if (all.length <= 2) return all;
+    const others = all.filter(u => u !== me);
+    const other = others.find(u => this.engine.metOf(u).length >= 4) ?? others[0];
+    return all.filter(u => u === me || u === other);
   }
   tooFew() { this.toast("这里的字太少了，先学几个新字", "Not enough characters yet: learn a few first"); }
   /** The note for the run-th right answer in a row, or the thud of a wrong one. */
@@ -399,7 +419,39 @@ export class Model {
     }
   }
 
+  // ---------- learners ----------
+  /** Add a learner and switch to them; the reason why not ("empty", "long", "taken"), or null. */
+  addLearner(text) {
+    const e = this.engine; if (!e) return "empty";
+    const { name, error } = e.addUser(text);
+    if (error) return error;
+    this.logs.delete(name);   // nothing left over from someone of that name before
+    e.switchUser(name); e.leaveSession();
+    this.source = { type: "met" };
+    this.save(); this.flush();
+    this.toast(`加了 ${name}，从头开始学`, `${name} is added and starts from the beginning`);
+    return null;
+  }
+  /**
+   * Remove an added learner. Their progress is kept as a backup of its own, so bringing it back
+   * leaves everyone else as they are.
+   */
+  removeLearner(name) {
+    const e = this.engine; if (!e) return;
+    const p = e.removeUser(name);
+    if (!p) return;
+    this.store.keep(`deleted-${stamp()}-${name}`, ProgressJson.write(new Map([[name, p]]), new Date().toISOString().slice(0, 19)));
+    this.undo = null; this.source = { type: "met" };
+    this.logs.delete(name);
+    this.notePlay(() => { });
+    this.save(); this.flush();
+    this.backupVersion++;
+    e.leaveSession();
+    this.toast(`删除了 ${name}`, `${name} is removed`);
+  }
+
   // ---------- progress file ----------
+  /** Take over the learners of a progress file. Learners it does not have keep their progress. */
   replaceProgress(text, done) {
     let users;
     try { users = ProgressJson.parse(text); } catch { this.toast("这不是学习进度文件，没有改动", "Not a progress file; nothing was changed"); return; }
@@ -407,6 +459,7 @@ export class Model {
       this.flush();
       this.store.backupNow();
       clearTimeout(this.moving);
+      for (const [name, p] of this.engine.users) if (!users.has(name)) users.set(name, p);
       this.engine.load(users);
       this.engine.leaveSession();
       this.undo = null;
@@ -416,7 +469,7 @@ export class Model {
       this.changed();
     } catch (x) { this.toast("导入失败：" + x.message, "Import failed"); }
   }
-  /** Replace every learner's progress with a progress.json, e.g. the web or Android version's. */
+  /** Take over a progress.json, e.g. the web or Android version's. */
   async import(file) {
     let text;
     try { text = await file.text(); } catch { this.toast("读不了这个文件", "Could not read the file"); return; }
@@ -435,7 +488,10 @@ export class Model {
     this.toast("已导出学习进度", "Progress exported");
   }
   backups() { return this.store.backups(); }
-  restore(name) { this.replaceProgress(this.store.read(name), { zh: "已恢复 " + name, en: "Backup restored" }); }
+  restore(name) {
+    const who = /^deleted-\d{8}_\d{6}-(.+)$/.exec(name)?.[1];
+    this.replaceProgress(this.store.read(name), who ? { zh: `${who} 回来了`, en: `${who} is back` } : { zh: "已恢复 " + name, en: "Backup restored" });
+  }
 
   // ---------- sound ----------
   stopPlaying() {

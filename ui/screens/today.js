@@ -3,7 +3,7 @@ import { h } from "../dom.js";
 import { Icon } from "../icons.js";
 import { t, count } from "../lang.js";
 import { Glyph, Seal, C } from "../glyph.js";
-import { BigButton, Heading, Panel, Tile, Avatar, Scroll } from "../widgets.js";
+import { BigButton, Heading, Panel, Tile, Avatar, Scroll, IconBtn, Dialog } from "../widgets.js";
 import { Tab } from "../model.js";
 import { StudyEngine } from "../../core/studyEngine.js";
 
@@ -161,7 +161,7 @@ function NewCard(model, ui) {
       : h(BigButton, { zh: ui.freshDone === 0 ? "开始学" : "接着学", en: "Learn", fill: C.jade, onClick: () => model.open({ type: "learn" }) }));
 }
 
-/** Who is learning: a sheet of the learners. */
+/** Who is learning: a sheet of the learners, where one can be added and an added one removed. */
 export function LearnerSheet(model) {
   const close = () => model.showOverlay(null);
   model.showOverlay(() => {
@@ -171,10 +171,62 @@ export function LearnerSheet(model) {
         h(Heading, { zh: "谁在学？", en: "Who is learning?", style: { padding: "0 6px 8px" } }),
         ui.users.map(u => {
           const pick = () => { if (u !== ui.user) model.act(e => { e.switchUser(u); e.leaveSession(); }); close(); };
-          return h("button", { key: u, onClick: pick, class: "row", style: { padding: "12px", borderRadius: "18px", background: u === ui.user ? "var(--sealSoft)" : "transparent", width: "100%", textAlign: "left", gap: "14px" } },
-            h(Avatar, { name: u, size: 48, on: u === ui.user }),
-            h("div", { class: "grow", style: { fontSize: "20px", fontWeight: 600 } }, u),
-            u === ui.user ? h(Icon, { name: "check", style: { color: "var(--sealInk)" } }) : null);
-        })));
+          return h("div", { key: "u-" + u, class: "learner" + (u === ui.user ? " on" : "") },
+            h("button", { class: "row grow", onClick: pick, "aria-current": u === ui.user ? "true" : null },
+              h(Badge, { name: u, on: u === ui.user }),
+              h("span", { class: "grow name" }, u),
+              u === ui.user ? h(Icon, { name: "check", style: { color: "var(--sealInk)" } }) : null),
+            StudyEngine.isAdded(u) ? h(IconBtn, { icon: "delete", label: t(`删除 ${u}`, `Remove ${u}`), tint: "var(--muted)", onClick: () => RemoveLearner(model, u) }) : null);
+        }),
+        h("button", { key: "add", class: "learner add", onClick: () => AddLearner(model) },
+          h("span", { class: "plus" }, h(Icon, { name: "plus" })), h("span", { class: "grow name" }, t("加一个学习者", "Add a learner")))));
   });
+}
+
+/** An avatar that is only a picture: the whole row is the button. */
+const Badge = ({ name, on }) => h("span", { class: "badge" + (on ? " on" : ""), "aria-hidden": "true" }, h("span", null, [...name][0]));
+
+/** A name to type, at the top of the screen where the keyboard does not cover it. */
+function AddLearner(model) {
+  const st = { name: "", error: null };
+  const back = () => LearnerSheet(model);
+  const why = {
+    empty: () => t("先写一个名字", "Type a name first"),
+    long: () => t(`名字最多 ${StudyEngine.NAME_MAX} 个字`, `At most ${StudyEngine.NAME_MAX} characters`),
+    taken: () => t("已经有叫这个名字的人了", "There is already a learner of that name"),
+  };
+  const add = e => {
+    e.preventDefault();
+    st.error = model.addLearner(st.name);
+    if (st.error) { model.refresh(); return; }
+    document.activeElement?.blur?.();
+    model.showOverlay(null);
+  };
+  model.showOverlay(() => h("div", { class: "scrim top", key: "add-learner", onClick: e => { if (e.target === e.currentTarget) back(); } },
+    h("form", { class: "dialog", role: "dialog", onSubmit: add },
+      h("div", { style: { fontSize: "21px", fontWeight: 600 } }, t("新的学习者", "A new learner")),
+      h("input", {
+        id: "learner-name", class: "field", type: "text", value: st.name, autocomplete: "off", autocapitalize: "words", autocorrect: "off", spellcheck: "false", enterkeyhint: "done",
+        placeholder: t("名字", "Name"), "aria-label": t("名字", "Name"),
+        onInput: e => { st.name = e.target.value; if (st.error) { st.error = null; model.refresh(); } },
+        // iPad leaves the page shifted up after the keyboard goes away.
+        onBlur: () => setTimeout(() => scrollTo(0, 0), 50),
+      }),
+      h("div", { class: "small", role: "status", style: { color: st.error ? "var(--sealInk)" : "var(--muted)", minHeight: "20px" } },
+        st.error ? why[st.error]() : t("从零开始学，不影响其他人的进度。", "Starts from the beginning; nobody else’s progress changes.")),
+      h("div", { class: "actions" },
+        h("button", { type: "button", onClick: back, style: { color: "var(--muted)" } }, t("取消", "Cancel")),
+        h("button", { type: "submit" }, t("添加", "Add"))))));
+  // Drawn and focused within the tap itself: only then does the iPad bring up the keyboard.
+  model.render();
+  document.getElementById("learner-name")?.focus();
+}
+
+function RemoveLearner(model, name) {
+  model.showOverlay(() => h(Dialog, {
+    title: t(`删除 ${name}？`, `Remove ${name}?`),
+    text: t(`${name} 的学习进度、练习记录和字单会从这台设备上删除。学习进度会留一份备份，可以在“我的 → 恢复备份”里找回；练习记录和字单找不回来。其他人的进度不变。`,
+      `${name}’s progress, practice records and lists are removed from this device. The progress is kept as a backup (Me → Restore a backup); the records and lists are not. Everyone else’s progress stays as it is.`),
+    ok: t("删除", "Remove"), onOk: () => model.removeLearner(name), onClose: () => LearnerSheet(model),
+  }));
 }

@@ -139,6 +139,8 @@ export class StudyEngine {
     this.users.clear();
     for (const [k, v] of loaded) this.users.set(k, v);
     for (const u of StudyEngine.DEFAULT_USERS) if (!this.users.has(u)) this.users.set(u, new UserProgress());
+    // Added learners come after the first two (a name like "7" would jump to the front of the JSON object).
+    for (const u of [...this.users.keys()].filter(StudyEngine.isAdded)) { const p = this.users.get(u); this.users.delete(u); this.users.set(u, p); }
     if (!this.users.has(this.user)) this.user = StudyEngine.DEFAULT_USERS[0];
     this._loadUser(this.user);
     this.switchView(this.view);
@@ -163,6 +165,30 @@ export class StudyEngine {
     this._prefs.user = name;
     this.switchView(this.view);
     this._fx.toast(`现在是 ${name} 的学习进度`, `Now showing ${name}'s progress`);
+  }
+
+  // Adding and removing learners is not in the Android app; it reads and keeps the file all the same.
+  /**
+   * Add a learner with no progress yet; nobody else's is touched. Returns { name } as it was kept, or
+   * { error } when the name is "empty", "long" or "taken" (whatever the case of its letters).
+   */
+  addUser(text) {
+    const name = String(text).normalize('NFC').replace(/[\p{C}\p{Zl}\p{Zp}]/gu, '').replace(/\s+/g, ' ').trim();
+    if (name.length === 0 || name === '__proto__') return { error: 'empty' };
+    if ([...name].length > StudyEngine.NAME_MAX) return { error: 'long' };
+    const same = n => n.toLocaleLowerCase() === name.toLocaleLowerCase();
+    if ([...this.users.keys()].some(same)) return { error: 'taken' };
+    this.users.set(name, new UserProgress());
+    return { name };
+  }
+
+  /** Remove an added learner and give back the progress; null for the first two, who always stay. */
+  removeUser(name) {
+    if (!StudyEngine.isAdded(name) || !this.users.has(name)) return null;
+    if (this.user === name) this.switchUser(StudyEngine.DEFAULT_USERS[0]);
+    const p = this.users.get(name);
+    this.users.delete(name);
+    return p;
   }
 
   /** The progress of every learner as it should be saved. */
@@ -877,6 +903,9 @@ export class StudyEngine {
 }
 
 StudyEngine.DEFAULT_USERS = Object.freeze(['Helena', 'Miki']);
+/** Was this learner added on the device? Only those can be removed. */
+StudyEngine.isAdded = name => !StudyEngine.DEFAULT_USERS.includes(name);
+StudyEngine.NAME_MAX = 12;
 StudyEngine.GROUP_SIZE = 100;
 StudyEngine.SRS_DAYS = Object.freeze([1, 2, 4, 7, 15, 30, 60, 120, 240]);
 StudyEngine.DAILY_REVIEW = 50;

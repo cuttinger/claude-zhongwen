@@ -276,3 +276,16 @@ canvas { display: block; }
 @keyframes from-right { from { transform: translateX(30%); opacity: 0; } }
 @keyframes from-left { from { transform: translateX(-30%); opacity: 0; } }
 .reduce .writebody { animation: none; }
+
+/* ---------- learners ---------- */
+.learner { display: flex; align-items: center; gap: 4px; border-radius: 18px; padding-right: 8px; width: 100%; text-align: left; flex: none; }
+.learner.on { background: var(--sealSoft); }
+.learner > button.row, .learner.add { padding: 12px; gap: 14px; text-align: left; min-width: 0; }
+.learner .name { font-size: 20px; font-weight: 600; overflow-wrap: anywhere; }
+.learner.add .name { color: var(--sealInk); font-weight: 500; font-size: 18px; }
+.learner .plus { width: 48px; height: 48px; border-radius: 12px; border: 1.5px dashed var(--sealInk); color: var(--sealInk); display: flex; align-items: center; justify-content: center; flex: none; }
+.badge { width: 48px; height: 48px; border-radius: 12px; padding: 3px; background: var(--line); color: var(--ink); flex: none; }
+.badge.on { background: var(--seal); color: #fff; }
+.badge > span { width: 100%; height: 100%; border: 1.5px solid var(--muted); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 21px; }
+.badge.on > span { border-color: rgba(255, 255, 255, .8); }
+.scrim.top { align-items: flex-start; padding-top: max(8vh, env(safe-area-inset-top)); }

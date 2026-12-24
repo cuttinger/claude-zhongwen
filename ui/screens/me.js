@@ -158,8 +158,10 @@ function Calendar(model) {
       t(`连续 ${streak} 天，这个月复习了 ${lit} 天`, `${count(streak, "day")} in a row, ${count(lit, "day")} this month`)));
 }
 
-/** 2026-12-18 / manual-20261218_100200 / damaged-20261218_100200, as the backups are named. */
+/** 2026-12-18 / manual-20261218_100200 / damaged-... / deleted-20261218_100200-name, as the backups are named. */
 function backupName(n) {
+  const gone = /^deleted-(\d{4})(\d\d)(\d\d)_(\d\d)(\d\d)\d\d-(.+)$/.exec(n);
+  if (gone) { const [, y, mo, d, hh, mi, who] = gone; return t(`${who}，${y}-${mo}-${d} ${hh}:${mi} 删除`, `${who}, removed ${y}-${mo}-${d} ${hh}:${mi}`); }
   const m = /^(manual|damaged)-(\d{4})(\d\d)(\d\d)_(\d\d)(\d\d)\d\d$/.exec(n);
   if (!m) return t(`${n} 开始时`, `${n}, start of day`);
   const [, kind, y, mo, d, hh, mi] = m;
@@ -169,9 +171,9 @@ function backupName(n) {
 
 /** Import, export and the backups of progress.json. */
 function ProgressPanel(model) {
-  const confirm = (title, go) => model.showOverlay(() => h(Dialog, {
-    title, text: t("这台设备上所有学习者的进度都会被替换。现在的进度会先备份，可以再恢复回来。", "This replaces the progress of every learner on this device. The current progress is backed up first, so you can get it back."),
-    ok: t("替换", "Replace"), onOk: go, onClose: () => model.showOverlay(null),
+  const confirm = (title, go, text, ok) => model.showOverlay(() => h(Dialog, {
+    title, text: text ?? t("文件里有的学习者，进度会换成文件里的；文件里没有的不变。现在的进度会先备份，可以再恢复回来。", "The learners in the file get the progress in the file; the others stay as they are. The current progress is backed up first, so you can get it back."),
+    ok: ok ?? t("替换", "Replace"), onOk: go, onClose: () => model.showOverlay(null),
   }));
   return h(Panel, null,
     h(Heading, { zh: "学习进度", en: "Progress file" }),
@@ -196,8 +198,12 @@ function BackupSheet(model, confirm) {
     const names = model.backups();
     return h(Sheet, { onClose: close },
       h(Heading, { zh: "恢复备份", en: "Restore", style: { paddingLeft: "6px" } }),
-      h("div", { class: "muted", style: { padding: "0 6px 8px", fontSize: "14px" } }, t("每天第一次保存前、每次导入前自动备份。", "Backed up before the first save of each day and before every import.")),
-      names.length ? names.slice(0, 60).map(n => h(Line, { key: n, name: backupName(n), onClick: () => confirm(t(`恢复到 ${backupName(n)}？`, `Restore ${backupName(n)}?`), () => model.restore(n)) }))
+      h("div", { class: "muted", style: { padding: "0 6px 8px", fontSize: "14px" } }, t("每天第一次保存前、每次导入前、删除学习者时自动备份。", "Backed up before the first save of each day, before every import and when a learner is removed.")),
+      names.length ? names.slice(0, 60).map(n => h(Line, { key: n, name: backupName(n), onClick: () => {
+        const who = /^deleted-\d{8}_\d{6}-(.+)$/.exec(n)?.[1];
+        if (who) confirm(t(`让 ${who} 回来？`, `Bring ${who} back?`), () => model.restore(n), t(`只恢复 ${who} 的学习进度，其他人的进度不变。`, `Only ${who}’s progress is restored; everyone else’s stays as it is.`), t("恢复", "Restore"));
+        else confirm(t(`恢复到 ${backupName(n)}？`, `Restore ${backupName(n)}?`), () => model.restore(n));
+      } }))
         : h("div", { style: { padding: "6px", fontSize: "16px" } }, t("还没有备份", "No backups yet")));
   });
 }
