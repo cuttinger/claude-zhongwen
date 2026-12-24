@@ -23,7 +23,7 @@ function arrowKeys(model) {
   keysOn = true;
   addEventListener("keydown", e => {
     const top = model.top;
-    if (top?.type !== "detail" || model.overlay || e.target.matches?.("input, textarea")) return;
+    if ((top?.type !== "detail" && top?.type !== "write") || model.overlay || e.target.matches?.("input, textarea")) return;
     const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     if (!d) return;
     e.preventDefault(); e.stopPropagation();
@@ -144,6 +144,13 @@ function setupSwipe(node, route, model) {
   node.addEventListener("click", e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
 }
 
+/** Writing a character of a list: the write screen can go on to its neighbours, and this page follows. */
+function writeRoute(model, char) {
+  const from = model.top?.type === "detail" ? model.top : null;
+  const page = from ? from.list.indexOf(model.repo.pos.get(char)) : -1;
+  return page >= 0 ? { type: "write", char, list: from.list, page, from } : { type: "write", char };
+}
+
 function Page(model, ui, card, current) {
   const strokes = model.strokes.get(card.char);
   const play = current && model.strokePlay?.char === card.char ? model.strokePlay : null;
@@ -156,7 +163,7 @@ function Page(model, ui, card, current) {
       h("div", { class: "row", style: { width: "100%", justifyContent: "space-evenly", gap: "4px" } },
         h(Tool, { icon: "sound", name: t("读音", "Sound"), active: current && model.speaking.spellPart >= 0, onClick: () => model.act(e => e.speakChar()) }),
         h(Tool, { icon: "play", name: t("笔顺", "Strokes"), active: !!play && !play.finished, onClick: () => model.act(e => e.playStrokes()) }),
-        h(Tool, { icon: "brush", name: t("写字", "Write"), onClick: () => model.open({ type: "write", char: card.char }) }),
+        h(Tool, { icon: "brush", name: t("写字", "Write"), onClick: () => model.open(writeRoute(model, card.char)) }),
         h(Tool, { icon: "playlist", name: t("连读", "Read all"), onClick: () => model.act(e => e.readNext()) }))),
     h("div", { class: "detail-right" },
       h(Panel, null,

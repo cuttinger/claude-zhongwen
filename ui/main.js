@@ -41,7 +41,7 @@ function Screen(route) {
   switch (route.type) {
     case "review": case "learn": return SessionScreen(model);
     case "detail": return DetailScreen(model, route);
-    case "write": return WriteScreen(model, route.char);
+    case "write": return WriteScreen(model, route);
     case "round": return RoundScreen(model, route);
     case "match": return MatchScreen(model, route);
     case "dictation": return DictationScreen(model, route);

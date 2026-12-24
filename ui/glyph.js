@@ -278,6 +278,8 @@ export class Writing {
 const pen = { last: -1e9 };
 const PALM_MS = 4000;
 export const usingPen = () => performance.now() - pen.last < PALM_MS;
+/** Milliseconds since the pencil last touched or moved over a pad. */
+export const penIdle = () => performance.now() - pen.last;
 
 /**
  * Write the character stroke by stroke, with a finger or a pencil. outline: trace it (描红); otherwise from memory.

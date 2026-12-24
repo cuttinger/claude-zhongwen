@@ -3,7 +3,7 @@
 import { h } from "../dom.js";
 import { Icon } from "../icons.js";
 import { t, count, strokeLabel, Lang } from "../lang.js";
-import { TianZiGe, WritePad, HandGlyph, Seal, Writing, C, usingPen } from "../glyph.js";
+import { TianZiGe, WritePad, HandGlyph, Seal, Writing, C, usingPen, penIdle } from "../glyph.js";
 import { BigButton, IconBtn, Tool, Seg } from "../widgets.js";
 import { Beads } from "./today.js";
 import { QuestionView } from "./questions.js";
@@ -269,10 +269,16 @@ function Lesson(model, ui, step) {
   ];
 }
 
+/** How far the writing of a character has got; made anew when its strokes have come in. */
+function practiceState(model, card) {
+  const strokes = model.strokes.get(card.char);
+  return local(model, "practice:" + card.char + ":" + strokes.length, () => ({ writing: new Writing(strokes), memory: false, own: false }));
+}
+
 /** Watch the stroke order, then write over it; free practice also offers writing from memory. */
 export function Practice(model, card, guided, onWritten, reserveH = 420) {
   const strokes = model.strokes.get(card.char);
-  const st = local(model, "practice:" + card.char + ":" + strokes.length, () => ({ writing: new Writing(strokes), memory: false, own: false }));
+  const st = practiceState(model, card);
   const w = st.writing;
   const play = model.strokePlay?.char === card.char && !model.strokePlay.finished ? model.strokePlay : null;
   const size = padSize(reserveH, 520);
@@ -285,7 +291,7 @@ export function Practice(model, card, guided, onWritten, reserveH = 420) {
     guided ? null : h(Seg, { key: "mode", style: { width: "min(100%, 360px)" }, items: [[false, t("描红", "Trace")], [true, t("默写", "Recall")]], value: st.memory,
       onChange: v => { st.memory = v; w.restart(); st.own = false; model.stopPlaying(); } }),
     h("div", { key: "caption", style: { fontSize: Lang.english ? "17px" : "20px", fontWeight: 600, textAlign: "center", minHeight: "28px", color: play || w.missesHere > 0 ? "var(--sealInk)" : "var(--ink)" } }, caption),
-    h("div", { key: "square", style: { position: "relative", width: size + "px", height: size + "px", flex: "none" } },
+    h("div", { key: "square", class: "square", style: { position: "relative", width: size + "px", height: size + "px", flex: "none" } },
       play ? h(TianZiGe, { key: "play", strokes, play, size })
         : st.own && w.finished ? h(HandGlyph, { key: "own", hand: w.hand(), size, pad: true })
           : h(WritePad, {
@@ -303,16 +309,129 @@ export function Practice(model, card, guided, onWritten, reserveH = 420) {
   ];
 }
 
-export function WriteScreen(model, char) {
-  const card = model.repo?.card(char);
+/** Start the writing of a character afresh: what was written the last time is not kept. */
+function freshPractice(model, char) {
+  for (const k of [...(model.locals?.keys() ?? [])]) if (k.startsWith(`practice:${char}:`)) model.locals.delete(k);
+}
+
+/** The write screen moves to the next (d = 1) or previous (-1) character of its list; false at either end. */
+function turnWrite(model, route, d) {
+  const to = route.page + d;
+  if (!route.list || to < 0 || to >= route.list.length) return false;
+  const index = route.list[to];
+  route.memory = practiceState(model, model.repo.card(route.char)).memory;   // 默写 stays 默写
+  route.page = to; route.dir = d; route.char = model.repo.cards[index].char;
+  freshPractice(model, route.char);
+  // The detail page underneath follows, so going back lands on this character.
+  if (route.from) { route.from.page = to; route.from.shown = to; }
+  model.act(e => e.go(index));
+  return true;
+}
+
+/**
+ * Writing practice for one character. Opened from a list (the library, a family, the forgotten ones), a swipe
+ * left or right outside the square (on it too, once it is written), the arrows at the top or the arrow keys go on
+ * to the next or previous one.
+ */
+export function WriteScreen(model, route) {
+  const card = model.repo?.card(route.char);
   if (!card) return null;
+  if (!route.started) { route.started = true; freshPractice(model, card.char); }
+  const n = route.list?.length ?? 1, many = n > 1;
+  const turn = d => {
+    if (route.busy) return;
+    const body = document.getElementById("writebody");
+    if (!many || route.page + d < 0 || route.page + d >= n) return;
+    if (!body || !model.motion) { turnWrite(model, route, d); return; }
+    leave(body, route, d, model);
+  };
+  route.turn = turn;
+  const st = practiceState(model, card), w = st.writing;
+  if (!st.begun) { st.begun = true; if (route.memory) st.memory = true; }
   return h("div", { style: { flex: 1, display: "flex", flexDirection: "column", minHeight: 0 } },
-    h("div", { class: "row", style: { padding: "4px 8px" } },
+    h("div", { class: "row", style: { padding: "4px 8px", gap: "4px" } },
       h(IconBtn, { icon: "back", label: t("返回", "Back"), onClick: () => model.back() }),
       h("div", { class: "grow", style: { fontSize: "20px", fontWeight: 600 } }, t("写字", "Write")),
-      h("div", { style: { fontSize: "24px", color: "var(--sealInk)", paddingRight: "16px" } }, card.pinyin)),
-    h("div", { style: { flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "14px", padding: "18px", minHeight: 0 } },
-      Practice(model, card, false, null, 330)));
+      many ? [
+        h(IconBtn, { key: "prev", icon: "left", label: t("上一个", "Previous"), disabled: route.page === 0, onClick: () => turn(-1) }),
+        h("div", { key: "count", class: "muted", style: { fontSize: "15px", minWidth: "64px", textAlign: "center" } }, `${route.page + 1} / ${n}`),
+        h(IconBtn, { key: "next", icon: "right", label: t("下一个", "Next"), disabled: route.page === n - 1, onClick: () => turn(1) }),
+      ] : null,
+      h("div", { style: { fontSize: "24px", color: "var(--sealInk)", padding: "0 16px 0 8px", minWidth: "72px", textAlign: "right" } }, card.pinyin)),
+    h("div", { class: "writeswipe", ref: node => setupWriteSwipe(node, route, model) },
+      h("div", { key: "write-" + card.char, id: "writebody", class: "writebody" + (route.dir > 0 ? " from-right" : route.dir < 0 ? " from-left" : "") },
+        Practice(model, card, false, null, many ? 360 : 330),
+        many ? h("div", { key: "hint", class: "muted", style: { fontSize: "14px", textAlign: "center" } }, w.finished ? t("左右滑动，换上一个或下一个字", "Swipe left or right for the next or previous character")
+          : t("在格子外面左右滑动，换上一个或下一个字", "Swipe left or right outside the square for the next or previous character")) : null)));
+}
+
+/** Slide the character out to one side, then bring in its neighbour from the other. */
+function leave(body, route, d, model, from = 0) {
+  route.busy = true;
+  const w = body.parentNode.offsetWidth;
+  body.style.animation = "none";
+  body.style.transition = "none";
+  body.style.transform = `translateX(${from}px)`;
+  body.offsetWidth;   // apply the start before the transition
+  body.style.transition = "transform .16s ease-in, opacity .16s ease-in";
+  body.style.transform = `translateX(${-d * w * 0.45}px)`;
+  body.style.opacity = "0";
+  setTimeout(() => { route.busy = false; if (model.top === route) turnWrite(model, route, d); }, 160);
+}
+
+/**
+ * A finger (or the pencil) dragging sideways moves on to the neighbouring character: anywhere outside the square,
+ * and on it too once the character is finished. A palm resting while the pencil writes is left alone.
+ */
+function setupWriteSwipe(node, route, model) {
+  let start = null, dx = 0, lock = false, last = 0, lastT = 0, v = 0, moved = false;
+  const body = () => node.firstChild;
+  const can = d => route.list && route.page + d >= 0 && route.page + d < route.list.length;
+  node.addEventListener("pointerdown", e => {
+    moved = false;
+    if (!route.list || route.list.length < 2 || route.busy || e.button > 0) return;
+    // On the square a drag is a stroke, until the character is finished (or only being shown).
+    const pad = e.target.closest?.(".square")?.querySelector(".writepad");
+    if (pad && !pad.__p.writing.finished) return;
+    if (e.pointerType === "touch" && penIdle() < 700) return;
+    start = [e.clientX, e.clientY]; dx = 0; lock = false; last = e.clientX; lastT = e.timeStamp; v = 0;
+  });
+  node.addEventListener("pointermove", e => {
+    if (!start) return;
+    const x = e.clientX - start[0], y = e.clientY - start[1];
+    if (!lock) {
+      if (Math.hypot(x, y) < 10) return;
+      if (Math.abs(x) < Math.abs(y) * 1.2) { start = null; return; }
+      lock = true;
+      try { node.setPointerCapture(e.pointerId); } catch { }
+    }
+    moved = true;
+    // Past the first or last character it only gives a little.
+    dx = can(x < 0 ? 1 : -1) ? x : x / 4;
+    v = (e.clientX - last) / Math.max(1, e.timeStamp - lastT) * 1000; last = e.clientX; lastT = e.timeStamp;
+    const b = body();
+    b.style.animation = "none"; b.style.transition = "none";
+    b.style.transform = `translateX(${dx}px)`;
+  });
+  const up = e => {
+    if (!start) return;
+    start = null;
+    if (!lock) return;
+    if (e.type === "pointercancel") { dx = 0; v = 0; }
+    const w = node.offsetWidth;
+    const d = dx < -w * .18 || (v < -500 && dx < -20) ? 1 : dx > w * .18 || (v > 500 && dx > 20) ? -1 : 0;
+    const b = body();
+    if (d && can(d)) {
+      if (model.motion) leave(b, route, d, model, dx); else turnWrite(model, route, d);
+      return;
+    }
+    b.style.transition = "transform .22s ease-out";
+    b.style.transform = "";
+  };
+  node.addEventListener("pointerup", up);
+  node.addEventListener("pointercancel", up);
+  // A drag is not a tap on what it started on.
+  node.addEventListener("click", e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
 }
 
 // ---------- celebration ----------
