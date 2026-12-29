@@ -2,7 +2,7 @@
 // one cache per group (base, strokes, sounds, stories, words) and per version of that group, served from the cache
 // first: when a group's files change, tools/build.py gives it a new version, and only that group is fetched anew.
 // The page asks for whole groups to be fetched ahead.
-importScripts("shell.js?v=e7905bcd3898");
+importScripts("shell.js?v=a12041f64cf2");
 
 const DATA = self.DATA || {};
 const SHELL_CACHE = "shell-" + self.VERSION + "-" + Object.values(DATA).join("").slice(0, 12);

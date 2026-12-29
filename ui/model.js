@@ -16,7 +16,8 @@ import { Lang } from "./lang.js";
 export const Tab = Object.freeze({ TODAY: "today", PLAY: "play", READ: "read", LIBRARY: "library", ME: "me" });
 
 export const Game = Object.freeze(Object.fromEntries([
-  ["MIX", "mix", "今日闯关", "Daily challenge", ["LISTEN", "BLANK", "BUILD", "SOUND", "SPOT", "RECALL"], 10],
+  // Without RECALL, writing a character from memory, which the Android app has here: too hard for the children.
+  ["MIX", "mix", "今日闯关", "Daily challenge", ["LISTEN", "BLANK", "BUILD", "SOUND", "SPOT"], 10],
   ["LISTEN", "listen", "听音选字", "Hear and pick", ["LISTEN"], 10],
   ["BLANK", "blank", "选字填词", "Fill the word", ["BLANK"], 10],
   ["BUILD", "build", "拼字", "Build it", ["BUILD"], 8],

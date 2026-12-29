@@ -103,7 +103,7 @@ function Challenge(model) {
   return h("div", { class: "challenge", role: "button", onClick: () => model.startGame(Game.MIX) },
     h("div", { style: { fontSize: "24px", fontWeight: 700 } }, t("今日闯关", "Daily challenge")),
     h("div", { style: { fontSize: "15px", opacity: .9 } },
-      today === 0 ? t("十道题，听、认、拼、写都有", "Ten questions: listen, read, build, write") : t(`今天已经答对 ${today} 题，再来十题`, `${today} right today. Ten more?`)),
+      today === 0 ? t("十道题，听、认、拼都有", "Ten questions: listen, read, build") : t(`今天已经答对 ${today} 题，再来十题`, `${today} right today. Ten more?`)),
     Path10(0, 10, "#fff", "rgba(255,255,255,.45)", "#fff", 58, 8),
     h(BigButton, { zh: "出发", en: "Go", fill: "#fff", ink: "#B02E18", onClick: e => { e.stopPropagation(); model.startGame(Game.MIX); } }));
 }
