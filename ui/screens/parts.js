@@ -107,7 +107,7 @@ export function CompareSheet(model, chars) {
       return h("button", { key: c, class: "row comparerow", onClick: () => model.sayInWord(c, card.words[0]) },
         h(Glyph, { strokes: model.strokes.get(c), size: 78 }),
         h("div", { class: "grow" },
-          h("div", { style: { fontSize: "24px", color: "var(--sealInk)" } }, card.pinyin),
+          h("div", { style: { fontSize: "24px", color: "var(--sealInk)" } }, card.pinyin, card.meanings[0] ? h("span", { class: "meaning", lang: "en", style: { paddingLeft: "10px" } }, card.meanings[0]) : null),
           card.words.slice(0, 2).map(w => h("div", { style: { fontSize: "16px", lineHeight: "22px" } }, `${w.text}　${w.english}`))),
         h(Icon, { name: "sound", style: { color: "var(--sealInk)" } }));
     })));

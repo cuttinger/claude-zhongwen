@@ -26,6 +26,7 @@ node --test test/
 
 - `replay.test.mjs`：回放 Android 项目里录下的两段操作（各 1500 步），每一步之后的学习状态都要和原版一致。回放数据只从 `../HanziCards` 读取，不复制到这里；找不到时跳过。
 - `practice.test.mjs`：生成的每道题恰好一个正确答案，以及回合、连连看、听写、部件、短文、练习记录。
+- `meanings.test.mjs`：每条英文含义都对得上字卡，多音字的每个读音各有一条。
 - `learners.test.mjs`：新增、切换、删除、恢复学习者，不影响其他人的进度。
 - `cardData.test.mjs`、`strokeMatcher.test.mjs`：录音和笔画数据齐全、拼读拆分、笔画判断。
 
@@ -37,6 +38,8 @@ node --test test/
 - `ui/screens/`：各个页面，对应 Android 版 `ui/*.kt`。
 - `ui/offline.js`、`sw.js`：离线副本。第一次打开后自动存下笔顺、读音和短文朗读（约 18 MB）；词组录音用到时存，也可在“我的 → 离线使用”一次全部下载。
 - `data/`：`tools/build.py` 从 Android 项目复制的数据，不要手改。
+- `tools/meanings.txt`：每个字的简单英文含义（`日=sun; day`；多音字按读音分开，`长=grow; chief|long`），只有网页版有。
+  要改就改这个文件，再运行 `python3 tools/build.py`。语法词、译音字和量词没有释义。
 
 ## 学习者
 

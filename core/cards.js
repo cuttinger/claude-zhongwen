@@ -16,6 +16,8 @@ export class Card {
     this.strokeCodes = strokeCodes;
     this.readings = [pinyin, ...others];
     this.words = groups.flat();
+    /** The English meaning in each reading, '' for none; see CardRepo.setMeanings. */
+    this.meanings = this.readings.map(() => '');
     this.strokeNames = [];
     for (let i = 0; i < strokeCodes.length; i++) {
       const n = STROKE_NAMES.get(strokeCodes[i]);
@@ -47,6 +49,20 @@ export class CardRepo {
     this.phonetic = phonetic;
     /** char -> index in cards. */
     this.pos = new Map(cards.map((c, i) => [c.char, i]));
+  }
+
+  /**
+   * Give the cards their English meanings (not in the Android app). [text]: lines of 字=meaning, with one
+   * meaning for each reading of the card between |; # starts a comment.
+   */
+  setMeanings(text) {
+    for (const line of text.split('\n')) {
+      const at = line.indexOf('=');
+      const card = line[0] === '#' || at < 1 ? null : this.card(line.slice(0, at));
+      if (card === null) continue;
+      const m = line.slice(at + 1).split('|');
+      card.meanings = card.readings.map((_, i) => (m[i] ?? '').trim());
+    }
   }
 
   /** The card of a char, or null. */

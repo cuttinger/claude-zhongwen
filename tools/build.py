@@ -25,6 +25,8 @@ def main():
         shutil.copytree(ASSETS / sub, data / sub)
     for name in ["radicals.txt", "memory.txt", "stories.txt"]:
         shutil.copy2(RAW / name, data / name)
+    # Not in the Android app: the English meaning of each character.
+    shutil.copy2(HERE / "tools" / "meanings.txt", data / "meanings.txt")
     sounds = data / "audio" / "effects"
     sounds.mkdir()
     for f in RAW.glob("*.wav"):

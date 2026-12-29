@@ -214,6 +214,7 @@ export class Model {
     const [cards, related, partsJson, radicals, memory, stories] = await Promise.all(
       ["cards.json", "related.json", "parts.json", "radicals.txt", "memory.txt", "stories.txt"].map(text));
     const repo = CardRepo.parse(cards, related);
+    repo.setMeanings(await text("meanings.txt").catch(() => ""));   // the cards work without them
     this.parts = PartsRepo.parse(partsJson, radicals, memory, repo);
     this.stories = Story.parse(stories, repo);
     try { this.logs = PlayLog.parse(localStorage.getItem(KEY.play) || '{"users":{}}'); } catch { this.logs = new Map(); }

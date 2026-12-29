@@ -296,3 +296,12 @@ canvas { display: block; }
 .exportcard b { font-size: 17px; font-weight: 600; }
 .exportcard .grow span { font-size: 14px; }
 .exportcard .go { display: flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 10px 0 16px; border-radius: 22px; background: var(--amber); color: #fff; font-weight: 600; font-size: 16px; white-space: nowrap; }
+
+/* ---------- the English meaning of a character ---------- */
+.meaning { font-size: 19px; line-height: 1.3; color: var(--ink); text-align: center; }
+/* Always the same width, so the arrows beside it stay under the finger from one character to the next. */
+.writename { padding: 0 16px 0 8px; width: min(34%, 230px); flex: none; text-align: right; font-size: 24px; line-height: 1.15; color: var(--sealInk); }
+.writename > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.writename > div + div { font-size: 14px; color: var(--muted); }
+.writetitle { font-size: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+@media (max-width: 520px) { .writetitle { visibility: hidden; } }   /* no room beside the arrows on a phone */

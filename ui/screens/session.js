@@ -194,7 +194,8 @@ function Hook(model, card) {
 /** Pinyin, its spelling with the part being said lit up, and the other readings. */
 export function Reading(model, card, current) {
   const sp = current ? model.speaking : {};
-  const py = card.readings[sp.reading ?? 0] ?? card.pinyin;
+  const at = card.readings[sp.reading] ? sp.reading : 0;
+  const py = card.readings[at];
   const parts = Pinyin.split(py);
   return h("div", { style: { display: "flex", flexDirection: "column", alignItems: "center" } },
     h("button", { class: "row", style: { gap: "8px", padding: "0 12px", borderRadius: "14px", color: "var(--sealInk)" }, "aria-label": t("读", "Read aloud"),
@@ -204,8 +205,11 @@ export function Reading(model, card, current) {
       k > 0 ? h("span", { class: "muted", style: { padding: "0 3px", fontSize: "15px" } }, k === parts.length ? "→" : "+") : null,
       h("span", { style: { fontSize: "20px", padding: "1px 7px", borderRadius: "8px", background: sp.spellPart === k ? "var(--seal)" : "transparent", color: sp.spellPart === k ? "#fff" : "var(--ink)" } }, label),
     ])) : Pinyin.kind(py) === Pinyin.Kind.WHOLE ? h("div", { class: "muted small" }, t("整体认读", "Read as a whole")) : null,
-    card.others.length ? h("div", { class: "row", style: { gap: "2px" } }, h("span", { class: "muted small" }, t("也读", "Also")),
-      card.others.map((r, k) => h("button", { style: { padding: "8px 10px", fontSize: "19px", color: "var(--sealInk)" }, onClick: e => { e.stopPropagation(); model.speakReadings([k + 1]); } }, r))) : null);
+    // The line keeps its height while a reading without a meaning is said.
+    card.meanings.some(m => m) ? h("div", { class: "meaning", lang: "en" }, card.meanings[at] || "\u00a0") : null,
+    card.others.length ? h("div", { class: "row", style: { gap: "2px", flexWrap: "wrap", justifyContent: "center" } }, h("span", { class: "muted small" }, t("也读", "Also")),
+      card.others.map((r, k) => h("button", { style: { padding: "8px 10px", fontSize: "19px", color: "var(--sealInk)" }, onClick: e => { e.stopPropagation(); model.speakReadings([k + 1]); } },
+        r, card.meanings[k + 1] ? h("span", { class: "muted", lang: "en", style: { fontSize: "15px", paddingLeft: "6px" } }, card.meanings[k + 1]) : null))) : null);
 }
 
 export function StrokeCaption(model, char) {
@@ -222,7 +226,8 @@ export function StrokeCaption(model, char) {
 export function WordList(model, card, current, twoCols = false) {
   let n = 0;
   return h("div", { class: twoCols ? "words two" : "words" }, card.groups.map((group, gi) => [
-    card.others.length ? h("div", { class: "reading", style: { padding: "8px 10px 0", fontSize: "16px", color: "var(--sealInk)" } }, card.readings[gi]) : null,
+    card.others.length ? h("div", { class: "reading", style: { padding: "8px 10px 0", fontSize: "16px", color: "var(--sealInk)" } },
+      card.readings[gi], card.meanings[gi] ? h("span", { class: "muted", lang: "en", style: { fontSize: "14px", paddingLeft: "8px" } }, card.meanings[gi]) : null) : null,
     group.map(w => {
       const k = n++;
       const on = current && model.speaking.word === k;
@@ -261,6 +266,7 @@ function Lesson(model, ui, step) {
           h("div", { class: "row", style: { gap: "14px" } },
             h(TianZiGe, { strokes, size: 70 }),
             h("span", { style: { fontSize: "32px", color: "var(--sealInk)" } }, card.pinyin),
+            card.meanings[0] ? h("span", { class: "meaning", lang: "en" }, card.meanings[0]) : null,
             h(IconBtn, { icon: "replay", label: t("再读一遍", "Read again"), tint: "var(--sealInk)", onClick: () => model.act(e => e.readWords()) })),
           Hook(model, card),
           WordList(model, card, true, true),
@@ -352,13 +358,13 @@ export function WriteScreen(model, route) {
   return h("div", { style: { flex: 1, display: "flex", flexDirection: "column", minHeight: 0 } },
     h("div", { class: "row", style: { padding: "4px 8px", gap: "4px" } },
       h(IconBtn, { icon: "back", label: t("返回", "Back"), onClick: () => model.back() }),
-      h("div", { class: "grow", style: { fontSize: "20px", fontWeight: 600 } }, t("写字", "Write")),
+      h("div", { class: "grow writetitle" }, t("写字", "Write")),
       many ? [
         h(IconBtn, { key: "prev", icon: "left", label: t("上一个", "Previous"), disabled: route.page === 0, onClick: () => turn(-1) }),
         h("div", { key: "count", class: "muted", style: { fontSize: "15px", minWidth: "64px", textAlign: "center" } }, `${route.page + 1} / ${n}`),
         h(IconBtn, { key: "next", icon: "right", label: t("下一个", "Next"), disabled: route.page === n - 1, onClick: () => turn(1) }),
       ] : null,
-      h("div", { style: { fontSize: "24px", color: "var(--sealInk)", padding: "0 16px 0 8px", minWidth: "72px", textAlign: "right" } }, card.pinyin)),
+      h("div", { class: "writename" }, h("div", null, card.pinyin), card.meanings[0] ? h("div", { lang: "en" }, card.meanings[0]) : null)),
     h("div", { class: "writeswipe", ref: node => setupWriteSwipe(node, route, model) },
       h("div", { key: "write-" + card.char, id: "writebody", class: "writebody" + (route.dir > 0 ? " from-right" : route.dir < 0 ? " from-left" : "") },
         Practice(model, card, false, null, many ? 360 : 330),

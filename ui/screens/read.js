@@ -117,13 +117,14 @@ function CharSheet(model, c) {
   model.showOverlay(() => {
     const card = model.repo?.card(c.char);
     const g = model.strokes.get(c.char);
-    const w = card?.groups[Math.max(0, card.readings.indexOf(c.pinyin))]?.[0];
+    const at = card ? Math.max(0, card.readings.indexOf(c.pinyin)) : 0;
+    const w = card?.groups[at]?.[0];
     return h(Sheet, { onClose: close },
       h("div", { style: { display: "flex", flexDirection: "column", gap: "14px", padding: "0 2px" } },
         h("div", { class: "row", style: { gap: "16px" } },
           g.length ? h(Glyph, { strokes: g, size: 84 }) : h("span", { style: { fontSize: "70px", lineHeight: "84px" } }, c.char),
           h("div", { class: "grow" },
-            h("div", { style: { fontSize: "30px", color: "var(--sealInk)" } }, c.pinyin),
+            h("div", { style: { fontSize: "30px", color: "var(--sealInk)" } }, c.pinyin, card?.meanings[at] ? h("span", { class: "meaning", lang: "en", style: { paddingLeft: "12px" } }, card.meanings[at]) : null),
             w ? h("div", { style: { fontSize: "17px", lineHeight: "23px" } }, `${w.text}　${w.english}`)
               : h("div", { class: "muted", style: { fontSize: "15px" } }, t("这个字没有卡片", "There is no card for this character"))),
           h(IconBtn, { icon: "sound", label: t("读", "Read aloud"), tint: "var(--sealInk)", onClick: () => model.sayReading(c.char, c.pinyin) })),

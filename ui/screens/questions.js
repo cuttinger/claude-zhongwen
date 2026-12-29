@@ -232,7 +232,8 @@ export function Feedback(model, q, ok, onNext) {
       h(Glyph, { strokes: model.strokes.get(q.char), size: 62, ink: ok ? C.jadeInk : C.amberInk }),
       h("div", { class: "grow" },
         h("div", { style: { fontSize: "20px", fontWeight: 600, color: ok ? "var(--jadeInk)" : "var(--amberInk)" } },
-          ok ? t(`对了！　${card.pinyin}`, `Right!  ${card.pinyin}`) : t(`是这个字　${card.pinyin}`, `It is this one:  ${card.pinyin}`)),
+          ok ? t(`对了！　${card.pinyin}`, `Right!  ${card.pinyin}`) : t(`是这个字　${card.pinyin}`, `It is this one:  ${card.pinyin}`),
+          card.meanings[0] ? h("span", { lang: "en", style: { fontSize: "16px", fontWeight: 400, paddingLeft: "10px" } }, card.meanings[0]) : null),
         word ? h("div", { style: { fontSize: "15px", lineHeight: 1.35 } }, `${word.text}　${word.pinyin}　${word.english}`) : null),
       ok ? null : h(IconBtn, { icon: "search", label: t("看看这个字", "Look at this character"), tint: C.amberInk, onClick: () => model.openChar(q.char) })),
     ok ? null : h(BigButton, { zh: "记住了，继续", en: "Continue", fill: C.amber, style: { maxWidth: "520px" }, onClick: onNext }));
