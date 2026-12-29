@@ -16,7 +16,9 @@ python3 -m http.server 8790 --bind 0.0.0.0 --directory ~/code/phone/HanziPad
 1. 改了 Android 版的数据就先运行 `python3 tools/build.py`（复制数据）；只改了代码就运行 `python3 tools/build.py --shell`。
    两者都会重写 `shell.js`：应用的版本号，加上每组数据（base、strokes、sounds、stories、words）按内容算出的版本号。
 2. `node --test test/`，然后提交、推送到 main，GitHub Pages 几分钟后更新。大批录音要分成每次几 MB 的提交推送，一次太大会被断开。
-3. iPad 联网打开时在后台下载新版本，下次打开生效。数据按组缓存：哪组的版本号变了，只重新下载那一组；进度和设置不受影响。
+3. iPad 联网打开、或者从后台切回来时（最多每小时一次）检查新版本，在后台下载好以后，停在“今天”页、没有打开别的页面时自动换上。
+   浏览器靠 `sw.js` 的内容判断有没有新版本，所以构建时会把 `shell.js` 的版本号写进 `sw.js`，不要手改那一行。
+   数据按组缓存：哪组的版本号变了，只重新下载那一组；进度和设置不受影响。
 
 ## 测试
 

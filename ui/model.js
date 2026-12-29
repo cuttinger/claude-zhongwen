@@ -484,8 +484,9 @@ export class Model {
     const file = new File([text], name, { type: "application/json" });
     const done = () => { this.settings.set("exportDay", this.today()); this.toast("已导出学习进度", "Progress exported"); };
     try {
-      if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); done(); return; }
+      if (navigator.canShare?.({ files: [file] })) { this.sharing = true; await navigator.share({ files: [file] }); done(); return; }
     } catch (e) { if (e.name === "AbortError") return; }   // the share sheet was closed: not exported
+    finally { this.sharing = false; }
     const a = document.createElement("a");
     a.href = URL.createObjectURL(file); a.download = name; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10_000);

@@ -12,6 +12,7 @@ export const offline = { status: null, progress: null, persisted: null, busy: fa
 export function startOffline(model) {
   const sw = navigator.serviceWorker;
   if (!sw) return;
+  keepUpToDate(model, sw);
   sw.addEventListener("message", e => {
     const m = e.data || {};
     if (m.type === "status") { offline.status = m; }
@@ -26,6 +27,34 @@ export function startOffline(model) {
     offline.persisted = await navigator.storage?.persist?.().catch(() => false) ?? null;
     const go = () => { ask(); reg.active?.postMessage({ type: "fill", groups: AHEAD }); };
     if (sw.controller) go(); else sw.addEventListener("controllerchange", go, { once: true });
+  });
+}
+
+const HOUR = 3_600_000;
+/**
+ * A home-screen app may stay open for days, and a page goes on with the code it was loaded with. So look for a
+ * new version when the app comes back to the front, and once it is here start again with it: only on 今天 with
+ * nothing open, where there is nothing to lose. The progress is saved first.
+ */
+function keepUpToDate(model, sw) {
+  let looked = Date.now();
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible" || Date.now() - looked < HOUR) return;
+    looked = Date.now();
+    sw.ready.then(reg => reg.update()).catch(() => { });   // no network: next time
+  });
+  let first = !sw.controller, wait = 0;
+  sw.addEventListener("controllerchange", () => {
+    if (first) { first = false; return; }   // the very first visit: what takes over is the version already running
+    const go = () => {
+      if (model.tab !== "today" || model.stack.length || model.overlay || model.celebration || model.sharing) return;
+      clearInterval(wait);
+      model.flush();
+      location.reload();
+    };
+    clearInterval(wait);
+    wait = setInterval(go, 2000);
+    go();
   });
 }
 

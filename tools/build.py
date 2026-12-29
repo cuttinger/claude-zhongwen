@@ -5,6 +5,7 @@ The Android project (../HanziCards) is the source of truth; run this again after
 """
 import hashlib
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -78,6 +79,13 @@ def write_shell():
     (HERE / "shell.js").write_text(f"// Written by tools/build.py: the app's own files, for the offline copy,\n"
                                    f"// and a version of each group of data: a group whose files change is fetched anew.\n"
                                    f"self.VERSION = \"{digest.hexdigest()[:12]}\";\nself.SHELL = {files_json};\nself.DATA = {data};\n")
+    # A browser looks for a new version in sw.js itself; what it imports may come from a cache or not be compared
+    # at all. So sw.js names the version of shell.js, and changes with it.
+    sw = HERE / "sw.js"
+    mark = hashlib.sha1((HERE / "shell.js").read_bytes()).hexdigest()[:12]
+    text, n = re.subn(r'importScripts\("shell\.js[^"]*"\)', f'importScripts("shell.js?v={mark}")', sw.read_text())
+    assert n == 1, "sw.js does not import shell.js"
+    sw.write_text(text)
     print("shell", digest.hexdigest()[:12], len(files), "files; data", data)
 
 

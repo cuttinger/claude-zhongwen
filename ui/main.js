@@ -95,5 +95,5 @@ model.init().then(() => startOffline(model)).catch(e => {
 // The offline copy: Safari allows it on https and on localhost only.
 // While working on it locally, only with ?offline, so edits show at once.
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.search.includes("offline"))) {
-  navigator.serviceWorker.register("sw.js").catch(e => console.warn("no offline copy", e));
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(e => console.warn("no offline copy", e));
 }
